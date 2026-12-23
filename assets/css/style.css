@@ -114,7 +114,7 @@ main {
     margin-bottom: 20px;
 }
 
-.explore-filters button {
+button, input {
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
@@ -125,16 +125,16 @@ main {
     cursor: pointer;
 }
 
-.explore-filters button:hover {
+button:hover {
     border-color: var(--accent);
 }
 
-.explore-filters button[aria-pressed="true"] {
+button[aria-pressed="true"] {
     background: var(--accent);
     color: var(--bg);
 }
 
-.explore-filters button:focus-visible {
+input:focus-visible, button:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 3px;
 }
@@ -204,4 +204,84 @@ footer {
     .feature-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+}
+
+input {
+    cursor: text;
+    min-width: 0;
+    width: 100%;
+}
+
+#tools:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#search {
+    flex: 1 1 240px;
+}
+
+#explore h2 {
+    overflow-wrap: anywhere;
+}
+
+.feature-card {
+    position: relative;
+}
+
+.feature-card h3 {
+    padding-right: 44px;
+    overflow-wrap: anywhere;
+}
+
+.favorite {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    padding: 4px;
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+}
+
+dialog {
+    width: min(440px, 94%);
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    padding: 24px;
+}
+
+dialog::backdrop {
+    background: rgb(0 0 0 / 75%);
+}
+
+#close {
+    float: right;
+}
+
+#title {
+    margin-top: 0;
+    clear: both;
+    color: var(--accent);
+}
+
+#activity button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+}
+
+button:disabled {
+    cursor: default;
+    color: var(--muted);
+}
+
+.start, #activity .correct {
+    background: var(--accent);
+    color: var(--bg);
 }
