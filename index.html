@@ -9,6 +9,12 @@
     <script src="assets/js/main.js" defer></script>
     <script src="assets/js/games.js" defer></script>
     <script src="assets/js/journey.js" defer></script>
+    <link rel="manifest" href="app.webmanifest">
+    <link rel="icon" href="icon-192.png">
+    <meta name="theme-color" content="#10151e">
+    <script src="assets/js/arcade.js" defer></script>
+    <script src="assets/js/atlas.js" defer></script>
+    <script src="assets/js/profile.js" defer></script>
 </head>
 <body>
 
@@ -19,6 +25,9 @@
             <a href="#home" data-en="Home">Нүүр</a>
             <a href="#explore" data-en="Explore">Судлах</a>
         </nav>
+        <button id="profile" hidden></button>
+        <button id="sound" hidden data-en="Sound">Дуу</button>
+        <button id="theme" hidden></button>
         <button id="language" hidden>English</button>
     </header>
 
@@ -60,7 +69,7 @@
             <div class="feature-grid">
                 <article class="feature-card" data-category="play" id="games">
                     <h3 data-en="Games">Тоглоом</h3>
-                    <p data-en="Choose from four games.">Дөрвөн тоглоомоос сонгоорой.</p>
+                    <p data-en="Choose from eight games.">Найман тоглоомоос сонгоорой.</p>
                     <button class="start" hidden data-en="Start">Эхлэх</button>
                 </article>
                 <article class="feature-card" data-category="discover" id="culture">
@@ -85,6 +94,7 @@
                 <article class="feature-card" data-category="discover" id="travel">
                     <h3 data-en="World Travel">Дэлхийн аялал</h3>
                     <p data-en="Discover countries around the world.">Дэлхийн улс орнуудыг нээ.</p>
+                    <button class="start" hidden data-en="Mongolia · 21 provinces">Монгол · 21 аймаг</button>
                 </article>
                 <article class="feature-card" data-category="learn" id="library">
                     <h3 data-en="Library">Номын сан</h3>
@@ -109,6 +119,8 @@
     </dialog>
 
     <footer>
+        <button id="install" hidden data-en="Install app">Апп суулгах</button>
+        <p id="offline" role="status"></p>
         <p>&copy; 2026 NOMADVERSE</p>
     </footer>
 

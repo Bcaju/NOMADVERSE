@@ -21,3 +21,20 @@ for zero XP. Check at 320 and 1440 CSS pixels in both languages.
    complete. Check the next local date rotates the task. Every 100 XP advances
    one level. Progress is local to the browser profile.
 8. Check keyboard focus, Escape, touch targets, reduced motion and horizontal overflow.
+
+## Explorer update
+
+- Serve the site over HTTPS or localhost. After "Ready offline" appears, reload
+  with the network disabled and open a game and a reading. Restore connectivity.
+  Check installation in a supporting browser. Increment the cache version in
+  sw.js whenever changing cached assets for a release.
+- Save a nickname and avatar. Switch language, sound and theme. Reload and check
+  all preferences. Finish activities on three consecutive local dates for the streak
+  medal. Check a skipped day resets the streak but keeps the medal.
+- In Games try Summit (3+3 makes 6, no move adds a tile unless the grid changes),
+  Sliding puzzle (only adjacent tiles move), Steppe race (12 gates) and Word
+  scramble (one use per letter). Close and restart during a race.
+- In Quiz pick a category and difficulty or General knowledge for the original quiz.
+  Check five answers per round, retry and score. In Travel compare the province
+  selector and highlighted point. Locations and the outline are illustrative.
+- Open all six readings in both languages, then repeat one to check the daily cap.
