@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NOMADVERSE</title>
     <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
 </head>
 <body>
 
@@ -28,45 +29,52 @@
         <section id="explore">
             <h2>Explore NOMADVERSE</h2>
 
-            
+            <div class="explore-filters" role="group" aria-label="Ангилал" hidden>
+                <button type="button" data-filter="all" lang="en">All</button>
+                <button type="button" data-filter="play">Тоглох</button>
+                <button type="button" data-filter="learn">Сурах</button>
+                <button type="button" data-filter="discover">Танин мэдэх</button>
+            </div>
+            <p id="explore-status" role="status"></p>
+
 <div class="feature-grid">
 
-    <article class="feature-card">
+    <article class="feature-card" data-category="play">
         <h3 lang="en">Games</h3>
         <p>Сонирхолтой тоглоомууд тогло.</p>
     </article>
 
-    <article class="feature-card">
+    <article class="feature-card" data-category="discover">
         <h3 lang="en">History &amp; Culture</h3>
         <p>Түүх, соёлын ертөнцийг танин мэд.</p>
     </article>
 
-    <article class="feature-card">
+    <article class="feature-card" data-category="learn">
         <h3 lang="en">Poetry</h3>
         <p>Яруу найргийн ертөнцөөр аял.</p>
     </article>
 
-    <article class="feature-card">
+    <article class="feature-card" data-category="play">
         <h3 lang="en">Quiz</h3>
         <p>Мэдлэгээ сорь.</p>
     </article>
 
-    <article class="feature-card">
+    <article class="feature-card" data-category="learn">
         <h3 lang="en">AI Assistant</h3>
         <p>Хиймэл оюун ухаантай суралц.</p>
     </article>
 
-    <article class="feature-card">
+    <article class="feature-card" data-category="discover">
         <h3 lang="en">World Travel</h3>
         <p>Дэлхийн улс орнуудыг нээ.</p>
     </article>
 
-    <article class="feature-card">
+    <article class="feature-card" data-category="learn">
         <h3 lang="en">Library</h3>
         <p>Ном, мэдлэгийн сангаар аял.</p>
     </article>
 
-    <article class="feature-card">
+    <article class="feature-card" data-category="learn">
         <h3 lang="en">Science</h3>
         <p>Шинжлэх ухааныг судал.</p>
     </article>
