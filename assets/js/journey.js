@@ -63,7 +63,7 @@ for (const key of Object.keys(books)) {
 }
 get('#library .start').onclick = () => {
     openActivity(t('Номын сан', 'Library'), () => {
-        for (const key of ['library', 'poetry', 'culture']) {
+        for (const key of ['library', 'poetry', 'culture', 'tale', 'sayings', 'rain']) {
             addButton(t(...books[key][0]), () => readBook(key));
         }
         activity.firstChild.focus();
@@ -116,6 +116,7 @@ function award(key, points = 10) {
         save('completed', completed);
     }
     xp += points;
+    if (points) recordFinish();
     save('xp', xp);
     get('#reward').textContent = points ? '+' + points + ' XP' +
         (bonus ? t(' · Өдрийн даалгавар биеллээ!', ' · Daily challenge complete!') : '') :

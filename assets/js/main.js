@@ -133,7 +133,6 @@ function openActivity(title, start, canRestart = true) {
 }
 
 
-get('#quiz .start').onclick = () => openActivity(t('Асуулт хариулт', 'Quiz'), startQuiz);
 
 function startGame() {
     const secret = 1 + Math.floor(Math.random() * 100);
@@ -169,8 +168,8 @@ function startGame() {
     };
 }
 
-function startQuiz() {
-    const questions = [
+function startQuiz(custom) {
+    const questions = custom || [
         [t('Монгол Улсын нийслэл аль вэ?', 'What is the capital of Mongolia?'),
             t('Дархан', 'Darkhan'), t('Улаанбаатар', 'Ulaanbaatar'), t('Эрдэнэт', 'Erdenet'), 1],
         [t('Гурвалжин хэдэн талтай вэ?', 'How many sides does a triangle have?'), '3', '4', '5', 0],
