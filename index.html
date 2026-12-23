@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NOMADVERSE</title>
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/explorer.css">
     <script src="assets/js/main.js" defer></script>
     <script src="assets/js/games.js" defer></script>
     <script src="assets/js/journey.js" defer></script>
@@ -15,6 +16,13 @@
     <script src="assets/js/arcade.js" defer></script>
     <script src="assets/js/atlas.js" defer></script>
     <script src="assets/js/profile.js" defer></script>
+    <script src="assets/js/tabletop.js" defer></script>
+    <script src="assets/js/classics.js" defer></script>
+    <script src="assets/js/heritage.js" defer></script>
+    <script src="assets/js/reader.js" defer></script>
+    <script src="assets/js/rewards.js" defer></script>
+    <script src="assets/js/backup.js" defer></script>
+    <script src="assets/js/interface.js" defer></script>
 </head>
 <body>
 
@@ -50,6 +58,13 @@
             <button id="daily" data-en="Start">Эхлэх</button>
         </aside>
 
+        <aside id="wallet" hidden>
+            <button id="coins"></button>
+            <button id="gift"></button>
+            <button id="stats" data-en="Scores &amp; stats">Оноо ба статистик</button>
+            <span id="weekly"></span>
+        </aside>
+
         <section id="explore">
             <h2 data-en="Explore NOMADVERSE">NOMADVERSE-ийг судлах</h2>
 
@@ -69,7 +84,7 @@
             <div class="feature-grid">
                 <article class="feature-card" data-category="play" id="games">
                     <h3 data-en="Games">Тоглоом</h3>
-                    <p data-en="Choose from eight games.">Найман тоглоомоос сонгоорой.</p>
+                    <p data-en="Choose from sixteen games.">16 тоглоомоос сонгоорой.</p>
                     <button class="start" hidden data-en="Start">Эхлэх</button>
                 </article>
                 <article class="feature-card" data-category="discover" id="culture">
@@ -110,6 +125,7 @@
     </main>
 
     <dialog aria-labelledby="title">
+        <button id="wide" data-en="Full screen">Бүтэн дэлгэц</button>
         <button id="close" data-en="Close">Хаах</button>
         <h2 id="title"></h2>
         <div id="activity"></div>
@@ -118,6 +134,12 @@
         <button id="restart" data-en="Restart">Дахин эхлэх</button>
     </dialog>
 
+    <nav id="dock" hidden>
+        <a href="#home" data-en="Home">Нүүр</a>
+        <button data-open="games" data-en="Games">Тоглоом</button>
+        <button data-open="library" data-en="Books">Ном</button>
+        <button data-open="profile" data-en="Profile">Профайл</button>
+    </nav>
     <footer>
         <button id="install" hidden data-en="Install app">Апп суулгах</button>
         <p id="offline" role="status"></p>

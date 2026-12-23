@@ -40,7 +40,7 @@ function recordFinish() {
 function settings() {
     document.documentElement.dataset.theme = themes[mode];
     profile.textContent = avatar + ' ' + (nickname || t('Профайл', 'Profile'));
-    theme.textContent = t(['◐ Харанхуй', '☀ Гэрэлтэй', '✧ Неон'], ['◐ Dark', '☀ Light', '✧ Neon'])[mode];
+    theme.textContent = t(['◐ Харанхуй', '☀ Гэрэлтэй', '✧ Неон', 'Говийн үдэш', 'Хөх нуур'], ['◐ Dark', '☀ Light', '✧ Neon', 'Gobi sunset', 'Blue lake'])[mode];
     sound.setAttribute('aria-pressed', enabled);
     profile.hidden = theme.hidden = sound.hidden = false;
 }
@@ -86,6 +86,8 @@ profile.onclick = () => openActivity(t('Миний профайл', 'My profile'
         settings();
         dialog.close();
     });
+    addButton(t('Оноо ба статистик', 'Scores & stats'), showStats);
+    addButton(t('Нөөцлөх / Сэргээх','Backup / restore'), openBackup);
     const stats = document.createElement('p');
     const days = today() - lastDay > 1 ? 0 : streak;
     stats.textContent = xp + ' XP · ' + t('Амжилт ', 'Finishes ') + rounds + t(' · Дараалсан өдөр ', ' · Day streak ') + days;

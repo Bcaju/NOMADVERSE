@@ -8,7 +8,9 @@ let category = 'all';
 let favoritesOnly = false;
 
 // Keep controls usable even when browser storage is unavailable.
+const fallback = new Map();
 function read(key) {
+    if (fallback.has(key)) return fallback.get(key);
     try {
         return localStorage.getItem('nomadverse.' + key);
     } catch {
@@ -19,8 +21,9 @@ function read(key) {
 function save(key, value) {
     try {
         localStorage.setItem('nomadverse.' + key, value);
+        fallback.delete(key);
     } catch {
-        // Changes remain in memory for this page.
+        fallback.set(key, String(value));
     }
 }
 
@@ -113,26 +116,34 @@ get('#close').onclick = () => dialog.close();
 let disposeActivity;
 
 function clearActivity() {
+    trackStop();
     disposeActivity?.();
+    dialog.classList.remove('games-menu', 'in-game');
     disposeActivity = null;
     activity.replaceChildren();
     feedback.textContent = '';
     get('#reward').textContent = '';
 }
 
-dialog.addEventListener('close', clearActivity);
+dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    clearActivity();
+    leaveScreen();
+});
 
-function openActivity(title, start, canRestart = true) {
+function openActivity(title, start, canRestart = true, gameKey = null) {
     clearActivity();
     restart.hidden = !canRestart;
     get('#title').textContent = title;
-    restart.onclick = () => openActivity(title, start);
+    restart.onclick = () => openActivity(title, start, canRestart, gameKey);
+    if (gameKey) {
+        dialog.classList.add('in-game');
+        trackStart(gameKey);
+    }
     if (!dialog.open) dialog.showModal();
     disposeActivity = start();
     dialog.scrollTop = 0;
 }
-
-
 
 function startGame() {
     const secret = 1 + Math.floor(Math.random() * 100);
@@ -152,7 +163,8 @@ function startGame() {
         const guess = input.valueAsNumber;
         left--;
         if (guess === secret || !left) {
-            if (guess === secret) award('number');
+            if (guess === secret) award('number', 10, left + 1);
+            else trackStop();
             left = 0;
             feedback.textContent = (guess === secret ? t('Зөв таалаа! ', 'Correct! ') :
                 t('Оролдлого дууслаа. Нууц тоо ', 'Out of guesses. The number was ')) + secret;
@@ -168,7 +180,8 @@ function startGame() {
     };
 }
 
-function startQuiz(custom) {
+function startQuiz(custom, quizKey = 'quiz') {
+    if (!tracking) trackStart(quizKey);
     const questions = custom || [
         [t('Монгол Улсын нийслэл аль вэ?', 'What is the capital of Mongolia?'),
             t('Дархан', 'Darkhan'), t('Улаанбаатар', 'Ulaanbaatar'), t('Эрдэнэт', 'Erdenet'), 1],
@@ -187,6 +200,21 @@ function startQuiz(custom) {
         const heading = document.createElement('h3');
         heading.tabIndex = -1;
         heading.textContent = `${index + 1}/${questions.length} · ${prompt}`;
+        if (quizKey === 'flags') {
+            heading.textContent = (index + 1) + '/' + questions.length;
+            const flag = document.createElement('span');
+            flag.className = 'flag';
+            flag.style.background = prompt;
+            flag.setAttribute('role', 'img');
+            flag.setAttribute('aria-label', t('Улсын далбаа', 'National flag'));
+            heading.append(flag);
+        } else if (quizKey === 'script') {
+            heading.textContent = (index + 1) + '/' + questions.length;
+            const glyph = document.createElement('span');
+            glyph.lang = 'mn-Mong';
+            glyph.textContent = prompt;
+            heading.append(glyph);
+        }
         activity.replaceChildren(heading);
         heading.focus();
         feedback.textContent = '';
@@ -203,7 +231,8 @@ function startQuiz(custom) {
                 feedback.textContent = result + t(' · Оноо ', ' · Score ') + score + '/' + questions.length;
                 index++;
                 if (index === questions.length) {
-                    if (score) award('quiz', score * 2);
+                    if (score) award(quizKey, score * 2, score);
+                    else trackStop();
                     restart.focus();
                     return;
                 }

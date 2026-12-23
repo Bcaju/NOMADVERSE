@@ -37,4 +37,36 @@ for zero XP. Check at 320 and 1440 CSS pixels in both languages.
 - In Quiz pick a category and difficulty or General knowledge for the original quiz.
   Check five answers per round, retry and score. In Travel compare the province
   selector and highlighted point. Locations and the outline are illustrative.
-- Open all six readings in both languages, then repeat one to check the daily cap.
+- Open all ten readings in both languages, then repeat one to check the daily cap.
+
+## NOMADVERSE 2.0
+
+Run `node --test tests/*.test.js` with a current Node.js version. The tests use
+built-in modules. For browser checks use an isolated browser profile and a static
+server on localhost or HTTPS.
+
+1. Open Games and check all 16 illustrations in Mongolian and English. At mobile
+   widths also open Games, Books and Profile from the lower bar. Toggle full
+   screen, restart and close. Browsers without native fullscreen should still
+   expand the game to the viewport. Check reduced motion disables stars and the
+   level animation.
+2. Play chess on one device. Try f2–f3, e7–e5, g2–g4, d8–h4 for checkmate.
+   Checkers uses English rules with required captures. A chain must continue
+   with the same piece until no capture remains or the piece is crowned.
+3. Check both five-question rounds (flags and riddles), roll four shagai up to
+   three times, type the full sample, and solve the crossword in each language.
+   Check Sudoku rejects repeated digits, retains the clues and accepts a solution.
+4. In History & Culture, open the timeline, Naadam, two tales and script practice.
+   Check the vertical writing after an offline reload. In Travel, select all 21
+   provinces and confirm each shows a centre and a sight.
+5. Bookmark page two, reload, continue from Library, and finish. The continue
+   shortcut should disappear, and the bookmark should still open page two.
+6. Claim the gift twice across a reload. Expect five coins once. Each rewarded
+   finish earns two coins. The fifth distinct activity in a local Monday–Sunday
+   week adds 30. Buy a theme and avatar, then equip them again at no extra cost.
+7. In Scores & stats check seven days of activity, scores by game, and the XP
+   animation when crossing 100 XP. Hidden-tab time should not count.
+8. Download a backup from Profile. Try an invalid file and cancel a valid restore
+   before confirming one in the isolated profile. Compare nickname, coins, XP,
+   scores, saved pages and preferences after reload. Backups contain personal
+   progress in plain JSON. Keep them private.

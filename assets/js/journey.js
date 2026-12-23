@@ -25,51 +25,6 @@ const books = {
     ]
 };
 
-function readBook(key) {
-    const [title, ...pages] = books[key];
-    openActivity(t(...title), () => {
-        let page = 0;
-        function show() {
-            const text = document.createElement('p');
-            text.className = 'page';
-            text.tabIndex = -1;
-            text.textContent = t(...pages[page]);
-            activity.replaceChildren(text);
-            feedback.textContent = (page + 1) + ' / ' + pages.length;
-            if (page) addButton(t('Өмнөх', 'Previous'), () => {
-                page--;
-                show();
-            });
-            if (page < pages.length - 1) {
-                addButton(t('Дараах', 'Next'), () => {
-                    page++;
-                    show();
-                });
-            } else {
-                addButton(t('Уншиж дууслаа', 'Finish reading'), event => {
-                    event.currentTarget.disabled = true;
-                    award(key);
-                });
-            }
-            text.focus();
-            dialog.scrollTop = 0;
-        }
-        show();
-    }, false);
-}
-
-for (const key of Object.keys(books)) {
-    get('#' + key + ' .start').onclick = () => readBook(key);
-}
-get('#library .start').onclick = () => {
-    openActivity(t('Номын сан', 'Library'), () => {
-        for (const key of ['library', 'poetry', 'culture', 'tale', 'sayings', 'rain']) {
-            addButton(t(...books[key][0]), () => readBook(key));
-        }
-        activity.firstChild.focus();
-    }, false);
-};
-
 const missions = [
     ['memory', 'Бүх хосыг ол', 'Match all pairs'],
     ['culture', 'Түүх, соёлын тухай унш', 'Read about history and culture'],
@@ -101,7 +56,9 @@ function renderJourney() {
     get('#daily').hidden = done;
 }
 
-function award(key, points = 10) {
+function award(key, points = 10, score = points) {
+    trackStop();
+    const previousLevel = Math.floor(xp / 100);
     const day = today();
     if (Object.hasOwn(books, key)) {
         const id = day + ':' + key;
@@ -115,12 +72,19 @@ function award(key, points = 10) {
         completed = String(day);
         save('completed', completed);
     }
+    const coins = points ? credit(key, score) : 0;
     xp += points;
     if (points) recordFinish();
     save('xp', xp);
-    get('#reward').textContent = points ? '+' + points + ' XP' +
+    get('#reward').textContent = points ? '+' + points + ' XP · +' + coins + ' ◈' +
         (bonus ? t(' · Өдрийн даалгавар биеллээ!', ' · Daily challenge complete!') : '') :
         t('Өнөөдрийн оноог авсан.', 'Already earned today.');
+    if (Math.floor(xp / 100) > previousLevel) {
+        const level = document.createElement('strong');
+        level.className = 'level-up';
+        level.textContent = '✦ ' + t('Түвшин ахилаа · ', 'Level up · ') + (1 + Math.floor(xp/100)) + ' ✦';
+        get('#reward').append(level);
+    }
     renderJourney();
 }
 

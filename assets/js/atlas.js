@@ -50,6 +50,7 @@ get('#travel .start').onclick = () => openActivity(t('Монгол · 21 айм�
     select.onchange = () => {
         const [mn,en,city,cityEn] = provinces[select.selectedIndex];
         feedback.textContent = t(mn,en) + ' · ' + t(city,cityEn);
+        feedback.textContent += '\n' + t(...sights[mn]);
         Array.from(map.querySelectorAll('button')).forEach((pin, i) => pin.setAttribute('aria-pressed', select.selectedIndex === i));
     };
     select.onchange();
