@@ -15,13 +15,16 @@ const games = {
 
 function play(key) {
     const [mn, en, start] = games[key];
-    openActivity(t(mn, en), start);
+    openActivity(t(mn, en), start, true, key);
 }
 
 get('#games .start').onclick = () => {
     openActivity(t('Тоглоом', 'Games'), () => {
+        dialog.classList.add('games-menu');
         for (const [key, [mn, en]] of Object.entries(games)) {
-            addButton(t(mn, en), () => play(key)).id = key;
+            const card = addButton(t(mn, en), () => play(key));
+            card.id = key;
+            card.prepend(gameArt(key));
         }
         activity.firstChild.focus();
     }, false);
@@ -141,7 +144,8 @@ function snake() {
         ended = true;
         clearInterval(timer);
         feedback.textContent += won ? t(' · Хожлоо!', ' · You win!') : t(' · Дууслаа', ' · Game over');
-        if (body.length > 3) award('snake');
+        if (body.length > 3) award('snake', 10, body.length - 3);
+        else trackStop();
         controls.querySelectorAll('button').forEach(button => button.disabled = true);
         restart.focus();
     }

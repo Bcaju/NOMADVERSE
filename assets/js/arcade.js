@@ -92,6 +92,7 @@ function summit() {
         if (over) {
             feedback.textContent = win ? t('Оргилд хүрлээ!', 'Summit reached!') : t('Нүүдэлгүй боллоо', 'No moves left');
             if (win) award('summit');
+            else trackStop();
         }
     });
 }
@@ -152,7 +153,8 @@ function race() {
                 over = true;
                 paint();
                 feedback.textContent += lane === rock ? t(' · Мөргөлдлөө', ' · Collision') : t(' · Бариа!', ' · Finish!');
-                if (score === 12) award('race');
+                if (score === 12) award('race', 10, score);
+                else trackStop();
                 return;
             }
             row = 0;
