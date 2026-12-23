@@ -7,6 +7,8 @@
     <title>NOMADVERSE</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/games.js" defer></script>
+    <script src="assets/js/journey.js" defer></script>
 </head>
 <body>
 
@@ -27,6 +29,18 @@
             <a href="#explore" data-en="Start Exploring">Судалж эхлэх</a>
         </section>
 
+        <aside id="journey" hidden>
+            <div>
+                <strong id="level"></strong>
+                <progress max="100" aria-labelledby="level"></progress>
+            </div>
+            <div>
+                <strong data-en="Daily challenge">Өдрийн даалгавар</strong>
+                <div id="mission"></div>
+            </div>
+            <button id="daily" data-en="Start">Эхлэх</button>
+        </aside>
+
         <section id="explore">
             <h2 data-en="Explore NOMADVERSE">NOMADVERSE-ийг судлах</h2>
 
@@ -46,16 +60,18 @@
             <div class="feature-grid">
                 <article class="feature-card" data-category="play" id="games">
                     <h3 data-en="Games">Тоглоом</h3>
-                    <p data-en="Guess a hidden number in seven tries.">Нууц тоог долоон оролдлогоор таа.</p>
+                    <p data-en="Choose from four games.">Дөрвөн тоглоомоос сонгоорой.</p>
                     <button class="start" hidden data-en="Start">Эхлэх</button>
                 </article>
                 <article class="feature-card" data-category="discover" id="culture">
                     <h3 data-en="History &amp; Culture">Түүх, соёл</h3>
                     <p data-en="Explore history and culture.">Түүх, соёлын ертөнцийг танин мэд.</p>
+                    <button class="start" hidden data-en="Read">Унших</button>
                 </article>
                 <article class="feature-card" data-category="learn" id="poetry">
                     <h3 data-en="Poetry">Яруу найраг</h3>
                     <p data-en="Discover the world of poetry.">Яруу найргийн ертөнцөөр аял.</p>
+                    <button class="start" hidden data-en="Read">Унших</button>
                 </article>
                 <article class="feature-card" data-category="play" id="quiz">
                     <h3 data-en="Quiz">Асуулт хариулт</h3>
@@ -73,6 +89,7 @@
                 <article class="feature-card" data-category="learn" id="library">
                     <h3 data-en="Library">Номын сан</h3>
                     <p data-en="Explore books and knowledge.">Ном, мэдлэгийн сангаар аял.</p>
+                    <button class="start" hidden data-en="Read">Унших</button>
                 </article>
                 <article class="feature-card" data-category="learn" id="science">
                     <h3 data-en="Science">Шинжлэх ухаан</h3>
@@ -87,6 +104,7 @@
         <h2 id="title"></h2>
         <div id="activity"></div>
         <p id="feedback" role="status"></p>
+        <div id="reward" role="status"></div>
         <button id="restart" data-en="Restart">Дахин эхлэх</button>
     </dialog>
 
