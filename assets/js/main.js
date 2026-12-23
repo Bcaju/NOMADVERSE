@@ -58,7 +58,8 @@ function renderLanguage() {
     for (const card of cards) {
         const name = card.querySelector('h3').textContent;
         card.querySelector('.favorite').setAttribute('aria-label', t('Дуртай', 'Favorite') + ' — ' + name);
-        card.querySelector('.start')?.setAttribute('aria-label', t('Эхлэх', 'Start') + ' — ' + name);
+        const action = card.querySelector('.start');
+        action?.setAttribute('aria-label', action.textContent + ' — ' + name);
     }
     renderCards();
 }
@@ -109,14 +110,29 @@ const feedback = get('#feedback');
 const restart = get('#restart');
 get('#close').onclick = () => dialog.close();
 
-function openActivity(title, start) {
-    get('#title').textContent = title;
-    restart.onclick = start;
-    dialog.showModal();
-    start();
+let disposeActivity;
+
+function clearActivity() {
+    disposeActivity?.();
+    disposeActivity = null;
+    activity.replaceChildren();
+    feedback.textContent = '';
+    get('#reward').textContent = '';
 }
 
-get('#games .start').onclick = () => openActivity(t('Тоог таа', 'Guess the number'), startGame);
+dialog.addEventListener('close', clearActivity);
+
+function openActivity(title, start, canRestart = true) {
+    clearActivity();
+    restart.hidden = !canRestart;
+    get('#title').textContent = title;
+    restart.onclick = () => openActivity(title, start);
+    if (!dialog.open) dialog.showModal();
+    disposeActivity = start();
+    dialog.scrollTop = 0;
+}
+
+
 get('#quiz .start').onclick = () => openActivity(t('Асуулт хариулт', 'Quiz'), startQuiz);
 
 function startGame() {
@@ -137,6 +153,7 @@ function startGame() {
         const guess = input.valueAsNumber;
         left--;
         if (guess === secret || !left) {
+            if (guess === secret) award('number');
             left = 0;
             feedback.textContent = (guess === secret ? t('Зөв таалаа! ', 'Correct! ') :
                 t('Оролдлого дууслаа. Нууц тоо ', 'Out of guesses. The number was ')) + secret;
@@ -187,6 +204,7 @@ function startQuiz() {
                 feedback.textContent = result + t(' · Оноо ', ' · Score ') + score + '/' + questions.length;
                 index++;
                 if (index === questions.length) {
+                    if (score) award('quiz', score * 2);
                     restart.focus();
                     return;
                 }
