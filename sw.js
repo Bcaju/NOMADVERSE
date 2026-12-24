@@ -1,10 +1,10 @@
-const cacheName = 'nomadverse-v4';
+const cacheName = 'nomadverse-v5';
 const files = [
     './', './index.html', './assets/css/style.css', './assets/css/explorer.css', './assets/css/world.css', './app.webmanifest',
     './icon-192.png', './icon-512.png', './assets/steppe.svg',
     './assets/audio/steppe.mp3', './assets/audio/yatga.mp3',
     './assets/fonts/NotoSansMongolian-Regular.ttf',
-    ...['main', 'games', 'journey', 'arcade', 'atlas', 'profile', 'tabletop', 'classics', 'heritage', 'reader', 'rewards', 'backup', 'interface', 'expedition', 'soundscape', 'festival', 'landscape', 'camp', 'passport', 'world', 'migration'].map(name => './assets/js/' + name + '.js')
+    ...['main', 'games', 'journey', 'arcade', 'atlas', 'profile', 'tabletop', 'classics', 'heritage', 'reader', 'rewards', 'backup', 'interface', 'expedition', 'soundscape', 'festival', 'landscape', 'camp', 'passport', 'world', 'migration', 'valley3d'].map(name => './assets/js/' + name + '.js')
 ];
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
