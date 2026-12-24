@@ -26,7 +26,7 @@ function openMigration() {
         const scene = document.createElement('div');
         scene.className = 'migration-scene';
         const canvas=document.createElement('canvas');canvas.width=720;canvas.height=400;canvas.style.width='100%';canvas.style.borderRadius='12px';scene.append(canvas);const draw=valley3D(canvas,state);if(!draw)scene.innerHTML=vista(world());
-        activity.append(scene);
+        activity.append(scene);attachValleyWeather(canvas,state,draw);
         const select = document.createElement('select');
         select.setAttribute('aria-label',t('Машин','Vehicle'));
         migrationNames.forEach((name,i) => select.add(new Option(name,i)));
@@ -66,14 +66,14 @@ function attachManualDrive(canvas,state,draw,feedback){
  let audio,osc,gain;function sound(){try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();osc=audio.createOscillator();gain=audio.createGain();osc.type='triangle';gain.gain.value=0;osc.connect(gain);gain.connect(audio.destination);osc.start();}audio.resume().catch(()=>{});}catch{}}
  const keys=new Set();canvas.tabIndex=0;canvas.setAttribute('aria-label','Driving controls: W A S D, Shift, I, N, R, 1–5, Space');
  const hud=document.createElement('p');canvas.after(hud);
- let seated=false;const allowed=new Set(['w','a','s','d','shift','i','n','r','1','2','3','4','5',' ','e','c']);
+ let seated=false;const allowed=new Set(['w','a','s','d','shift','i','n','r','1','2','3','4','5',' ','e','c','h','l']);
  canvas.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!allowed.has(k))return;e.preventDefault();keys.add(k);if(e.repeat)return;action(k);});
- function action(k){if(k==='e'){if(Math.abs(car.speed)<.2){seated=!seated;keys.clear();}return;}if(k==='c'){state.camera=state.camera?0:3;return;}if(!seated)return;if(k==='i'){car.ignition();sound();}if(/^[1-5nr]$/.test(k)){const g=k==='n'?0:k==='r'?-1:Number(k);if(!car.shift(g,keys.has('shift')?1:0))feedback.textContent=t('Clutch гишгэнэ үү. Араагаа шалгана уу.','Press clutch and check gear.');}}
- addTouchControls(canvas,keys,action,[['E','e'],['Camera','c'],['Start','i'],['Clutch','shift'],['Gas','w'],['Brake','s'],['←','a'],['→','d'],['Handbrake',' '],['N','n'],['1','1'],['2','2'],['3','3'],['4','4'],...(state.vehicle===1?[['5','5']]:[]),['R','r']]);
+ function action(k){if(k==='l'){state.lights=!state.lights;return;}if(k==='h'){sound();if(audio){const horn=audio.createOscillator(),volume=audio.createGain();horn.frequency.value=320;volume.gain.value=.12;horn.connect(volume);volume.connect(audio.destination);horn.start();horn.stop(audio.currentTime+.3);}return;}if(k==='e'){if(Math.abs(car.speed)<.2){seated=!seated;keys.clear();}return;}if(k==='c'){state.camera=state.camera?0:3;return;}if(!seated)return;if(k==='i'){car.ignition();sound();}if(/^[1-5nr]$/.test(k)){const g=k==='n'?0:k==='r'?-1:Number(k);if(!car.shift(g,keys.has('shift')?1:0))feedback.textContent=t('Clutch гишгэнэ үү. Араагаа шалгана уу.','Press clutch and check gear.');}}
+ addTouchControls(canvas,keys,action,[['E','e'],['Camera','c'],['Horn','h'],['Lights','l'],['Start','i'],['Clutch','shift'],['Gas','w'],['Brake','s'],['←','a'],['→','d'],['Handbrake',' '],['N','n'],['1','1'],['2','2'],['3','3'],['4','4'],...(state.vehicle===1?[['5','5']]:[]),['R','r']]);
  canvas.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));canvas.addEventListener('blur',()=>keys.clear());
  let last=performance.now(),saved=0;
  function frame(now){if(!canvas.isConnected){audio?.close();return;}const dt=Math.min(.1,(now-last)/1000);last=now;const condition=conditions[state.terrain]||conditions[0];car.tick(dt,{gas:seated?+keys.has('w'):0,brake:seated?+keys.has('s'):1,clutch:seated?+keys.has('shift'):1,steer:seated?(+keys.has('d')-+keys.has('a')):0,handbrake:!seated||keys.has(' '),grip:condition[2],slope:condition[3]});
- state.distance=(state.distance||0)+Math.max(0,car.speed)*dt;state.driveX=car.x;state.driveZ=car.z;state.driveHeading=car.heading;state.driveSave={vehicle:state.vehicle,x:car.x,z:car.z,heading:car.heading,fuel:car.fuel};if(audio&&gain&&osc){osc.frequency.setTargetAtTime(25+car.rpm/30,audio.currentTime,.05);gain.gain.setTargetAtTime(car.running?.045:0,audio.currentTime,.05);}
+ state.distance=(state.distance||0)+Math.max(0,car.speed)*dt;state.driveX=car.x;state.driveZ=car.z;state.driveHeading=car.heading;state.wheelAngle=((state.wheelAngle||0)+car.speed*dt/.26)%(Math.PI*2);state.driveSave={vehicle:state.vehicle,x:car.x,z:car.z,heading:car.heading,fuel:car.fuel};if(audio&&gain&&osc){osc.frequency.setTargetAtTime(25+car.rpm/30,audio.currentTime,.05);gain.gain.setTargetAtTime(car.running?.045:0,audio.currentTime,.05);}
  hud.textContent=(seated?t('Жолооч','Driver'):t('E — машинд суух','E — enter vehicle'))+' | '+(car.running?'ON':'OFF')+' | '+Math.round(Math.abs(car.speed)*3.6)+' km/h | '+Math.round(car.rpm)+' RPM | '+(car.gear===0?'N':car.gear===-1?'R':car.gear)+' | '+car.fuel.toFixed(1)+' L | '+Math.min(20,Math.floor(state.distance))+'/20';
  if(now-saved>1000){saved=now;try{localStorage.setItem(migrationKey,JSON.stringify(state));}catch{}}
  draw?.();requestAnimationFrame(frame);}
@@ -137,4 +137,21 @@ function addTouchControls(canvas,keys,action,controls){
  panel.append(button);
  }
  canvas.after(panel);
+}
+
+function attachValleyWeather(canvas,state,draw){
+ const panel=document.createElement('div'),select=document.createElement('select'),clock=document.createElement('input');
+ select.setAttribute('aria-label','Weather');for(const [v,mn,en] of [['clear','Цэлмэг','Clear'],['rain','Бороо','Rain'],['snow','Цас','Snow'],['fog','Манан','Fog'],['wind','Салхи','Wind']])select.add(new Option(t(mn,en),v));
+ select.value=state.weather||'clear';clock.type='range';clock.min=0;clock.max=23;clock.value=state.hour??12;clock.setAttribute('aria-label','Time of day');
+ const label=document.createElement('span');panel.append(select,clock,label);canvas.parentElement.after(panel);
+ const overlay=document.createElement('canvas');overlay.width=canvas.width;overlay.height=canvas.height;overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';canvas.parentElement.style.position='relative';canvas.parentElement.append(overlay);
+ const ctx=overlay.getContext('2d');let last=performance.now();
+ function save(){try{localStorage.setItem(migrationKey,JSON.stringify(state));}catch{}}
+ select.onchange=()=>{state.weather=select.value;save();};clock.oninput=()=>{state.hour=Number(clock.value);save();};
+ function frame(now){if(!canvas.isConnected)return;const dt=Math.min(.1,(now-last)/1000);last=now;state.hour=((state.hour??12)+dt/60)%24;clock.value=Math.floor(state.hour);label.textContent=Math.floor(state.hour)+':00';draw?.();
+ if(ctx){ctx.clearRect(0,0,overlay.width,overlay.height);const w=overlay.width,h=overlay.height;const weather=state.weather;
+ if(['rain','snow','wind'].includes(weather)){ctx.strokeStyle=weather==='rain'?'rgba(180,210,235,.65)':'rgba(255,255,255,.75)';ctx.fillStyle=ctx.strokeStyle;for(let i=0;i<65;i++){const x=(i*137+now*(weather==='wind'?.16:.025))%w,y=(i*79+now*(weather==='rain'?.5:.05))%h;if(weather==='snow'){ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();}else{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(weather==='wind'?20:5),y+(weather==='wind'?2:15));ctx.stroke();}}}
+ if(state.camera&&state.step===3){ctx.fillStyle='#293039';ctx.fillRect(0,h*.83,w,h*.17);ctx.strokeStyle='#111';ctx.lineWidth=12;ctx.beginPath();ctx.arc(w*.5,h*.95,h*.14,0,Math.PI*2);ctx.stroke();}}
+ requestAnimationFrame(frame);}
+ requestAnimationFrame(frame);
 }
