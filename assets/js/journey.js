@@ -72,13 +72,24 @@ function award(key, points = 10, score = points) {
         completed = String(day);
         save('completed', completed);
     }
+    const before = world();
     const coins = points ? credit(key, score) : 0;
     xp += points;
-    if (points) recordFinish();
+    if (points) {
+        recordFinish();
+        refreshWorld();
+    }
     save('xp', xp);
     get('#reward').textContent = points ? '+' + points + ' XP · +' + coins + ' ◈' +
         (bonus ? t(' · Өдрийн даалгавар биеллээ!', ' · Daily challenge complete!') : '') :
         t('Өнөөдрийн оноог авсан.', 'Already earned today.');
+    const after = world();
+    if (after.challenge > before.challenge) {
+        get('#reward').append(t(' · Аян ', ' · Journey ') + after.challenge + '/30 ✓');
+    }
+    if (after.wins.length > before.wins.length) {
+        get('#reward').append(t(' · ★ Шинэ шагнал', ' · ★ New badge'));
+    }
     if (Math.floor(xp / 100) > previousLevel) {
         const level = document.createElement('strong');
         level.className = 'level-up';

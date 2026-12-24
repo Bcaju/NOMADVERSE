@@ -23,39 +23,47 @@ const provinces = [
     ['Хэнтий','Khentii','Чингис','Chinggis',110.66,47.32]
 ];
 
-get('#travel .start').onclick = () => openActivity(t('Монгол · 21 аймаг', 'Mongolia · 21 provinces'), () => {
-    const map = board(t('Аймгийн төвүүдийн тойм зураг', 'Schematic map of provincial centres'), 'map');
-    // Approximate silhouette for orientation, not administrative boundaries.
-    map.innerHTML = `<svg viewBox="0 0 330 120" preserveAspectRatio="none" aria-hidden="true">
-        <path fill="#335951" stroke="#91c9ac" d="M8 36 L20 31 24 25 43 32 56 23 75 30 90 26 110 31
-        120 25 125 15 135 8 150 17 150 28 170 29 187 25 201 32 222 35 235 30 254 33
-        264 38 273 30 286 33 288 42 299 48 325 53 313 59 295 55 285 64 265 65 250 76
-        234 81 225 91 201 98 184 108 163 103 146 105 128 95 107 93 95 84 75 82
-        66 76 55 72 37 72 34 60 25 56 20 45 10 43 Z"/>
-    </svg>`;
-    const select = document.createElement('select');
-    select.setAttribute('aria-label', t('Аймаг', 'Province'));
-    activity.append(select);
-    provinces.forEach(([mn, en, , , x, y], i) => {
-        const name = t(mn, en);
-        select.add(new Option(name, i));
-        const marker = addButton('', () => {
-            select.selectedIndex = i;
-            select.onchange();
-        }, map);
-        marker.setAttribute('aria-label', name);
-        marker.style.left = (x-87)/33*100 + '%';
-        marker.style.top = (53-y)/12*100 + '%';
-    });
-    select.onchange = () => {
-        const [mn,en,city,cityEn] = provinces[select.selectedIndex];
-        feedback.textContent = t(mn,en) + ' · ' + t(city,cityEn);
-        feedback.textContent += '\n' + t(...sights[mn]);
-        Array.from(map.querySelectorAll('button')).forEach((pin, i) => pin.setAttribute('aria-pressed', select.selectedIndex === i));
-    };
-    select.onchange();
-    select.focus();
-}, false);
+get('#travel .start').onclick = () => openAtlas();
+function openAtlas(selected = 0) {
+    openActivity(t('Монгол · 21 аймаг', 'Mongolia · 21 provinces'), () => {
+        const map = board(t('Аймгийн төвүүдийн тойм зураг', 'Schematic map of provincial centres'), 'map');
+        // Approximate silhouette for orientation, not administrative boundaries.
+        map.innerHTML = `<svg viewBox="0 0 330 120" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="#335951" stroke="#91c9ac" d="M8 36 L20 31 24 25 43 32 56 23 75 30 90 26 110 31
+            120 25 125 15 135 8 150 17 150 28 170 29 187 25 201 32 222 35 235 30 254 33
+            264 38 273 30 286 33 288 42 299 48 325 53 313 59 295 55 285 64 265 65 250 76
+            234 81 225 91 201 98 184 108 163 103 146 105 128 95 107 93 95 84 75 82
+            66 76 55 72 37 72 34 60 25 56 20 45 10 43 Z"/>
+        </svg>`;
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', t('Аймаг', 'Province'));
+        activity.append(select);
+        provinces.forEach(([mn, en, , , x, y], i) => {
+            const name = t(mn, en);
+            select.add(new Option(name, i));
+            const marker = addButton('', () => {
+                select.selectedIndex = i;
+                select.onchange();
+            }, map);
+            marker.setAttribute('aria-label', name);
+            marker.style.left = (x-87)/33*100 + '%';
+            marker.style.top = (53-y)/12*100 + '%';
+        });
+        const task = addButton('', () => provinceTask(select.selectedIndex));
+        addButton(t('Паспорт','Passport'),openPassport);
+        select.onchange = () => {
+            const stamped = world().stamps.includes(select.selectedIndex);
+            task.textContent = stamped ? t('✓ Дахин сорих','✓ Practise again') : t('Тамга авах · +3 ◈','Earn stamp · +3 ◈');
+            const [mn,en,city,cityEn] = provinces[select.selectedIndex];
+            feedback.textContent = t(mn,en) + ' · ' + t(city,cityEn);
+            feedback.textContent += '\n' + t(...sights[mn]);
+            Array.from(map.querySelectorAll('button')).forEach((pin, i) => pin.setAttribute('aria-pressed', select.selectedIndex === i));
+        };
+        select.selectedIndex = selected;
+        select.onchange();
+        select.focus();
+    }, false);
+}
 
 Object.assign(books, {
     tale: [

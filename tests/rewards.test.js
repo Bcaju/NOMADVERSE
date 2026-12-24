@@ -10,6 +10,7 @@ function profile() {
     const events = {addEventListener() {}};
     const controls = {};
     const context = vm.createContext({
+        Expedition: require('../assets/js/expedition.js'),
         now: 20001,
         window: events, document: events, language: events, setInterval() {},
         get: key => controls[key] ??= {},

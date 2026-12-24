@@ -57,7 +57,7 @@ sound.onclick = () => {
     playTone(660);
 };
 activity.addEventListener('click', event => {
-    if (event.target.matches('button')) playTone(330);
+    if (event.target.matches('button') && !event.target.closest('.piano')) playTone(330);
 });
 profile.onclick = () => openActivity(t('Миний профайл', 'My profile'), () => {
     const label = document.createElement('label');
@@ -88,6 +88,8 @@ profile.onclick = () => openActivity(t('Миний профайл', 'My profile'
     });
     addButton(t('Оноо ба статистик', 'Scores & stats'), showStats);
     addButton(t('Нөөцлөх / Сэргээх','Backup / restore'), openBackup);
+    addButton(t('Амжилт ба цол', 'Badges & rank'), openBadges);
+    addButton(t('Миний дүр','My character'), designCharacter);
     const stats = document.createElement('p');
     const days = today() - lastDay > 1 ? 0 : streak;
     stats.textContent = xp + ' XP · ' + t('Амжилт ', 'Finishes ') + rounds + t(' · Дараалсан өдөр ', ' · Day streak ') + days;

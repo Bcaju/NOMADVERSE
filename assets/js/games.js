@@ -21,12 +21,33 @@ function play(key) {
 get('#games .start').onclick = () => {
     openActivity(t('Тоглоом', 'Games'), () => {
         dialog.classList.add('games-menu');
-        for (const [key, [mn, en]] of Object.entries(games)) {
+        const query = document.createElement('input');
+        query.type = 'search';
+        query.placeholder = t('Тоглоом хайх', 'Find a game');
+        query.setAttribute('aria-label', query.placeholder);
+        activity.append(query);
+        const entries = Object.entries(games);
+        const newest = ([key]) => Object.hasOwn(newGameIcons, key);
+        const ordered = [...entries.filter(newest), ...entries.filter(entry => !newest(entry))];
+        for (const [key, [mn, en]] of ordered) {
             const card = addButton(t(mn, en), () => play(key));
             card.id = key;
             card.prepend(gameArt(key));
         }
-        activity.firstChild.focus();
+        query.oninput = () => {
+            const term = query.value.trim().toLowerCase();
+            let visible = 0;
+            for (const [key, [mn,en]] of entries) {
+                const card = get('#' + key);
+                card.hidden = ![mn,en].some(name => name.toLowerCase().includes(term));
+                if (!card.hidden) visible++;
+            }
+            feedback.textContent = visible ? '' : t('Тоглоом олдсонгүй.', 'No games found.');
+        };
+        query.onkeydown = event => {
+            if (event.key === 'Enter') activity.querySelector('button:not([hidden])')?.click();
+        };
+        if (!matchMedia('(pointer: coarse)').matches) query.focus();
     }, false);
 };
 

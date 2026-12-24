@@ -10,7 +10,7 @@ function snapshot() {
         const value = read(key);
         if (value !== null) values[key] = value;
     }
-    return {app:'NOMADVERSE', version:2, values};
+    return {app:'NOMADVERSE', version:3, values};
 }
 
 function validSetting(key, value) {
@@ -32,7 +32,7 @@ function validSetting(key, value) {
 
 function parseBackup(file) {
     const {app,version,values} = JSON.parse(file);
-    if (app !== 'NOMADVERSE' || version !== 2 || !values || Array.isArray(values) ||
+    if (app !== 'NOMADVERSE' || ![2,3].includes(version) || !values || Array.isArray(values) ||
         typeof values !== 'object' || !Object.keys(values).length ||
         !Object.entries(values).every(([key,value]) => backupKeys.includes(key) && validSetting(key,value))) {
         throw new Error('Invalid backup');
