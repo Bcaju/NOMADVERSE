@@ -33,7 +33,7 @@ function openMigration() {
         select.value = state.vehicle;
         select.onchange = () => {state.vehicle=Number(select.value);localStorage.setItem(migrationKey,JSON.stringify(state));draw?.();if(state.step===2)openMigration();};
         activity.append(select);
-        if([1,2,4].includes(state.step)) attachGerCargo(state);
+        if([1,2,4].includes(state.step)) attachGerCargo(state,canvas,draw);
         if(state.step===3 && typeof ManualVehicle !== 'undefined' && state.vehicle<2){attachManualDrive(canvas,state,draw,feedback);select.onchange=()=>{state.vehicle=Number(select.value);localStorage.setItem(migrationKey,JSON.stringify(state));openMigration();};}else if(state.step===3){const drive=addButton(t('Урагш явах','Drive forward'),()=>{state.distance=(state.distance||0)+1;localStorage.setItem(migrationKey,JSON.stringify(state));draw?.();feedback.textContent=Math.min(state.distance,20)+'/20';});drive.id='drive';}
         if (state.step < 5) addButton(t('Даалгаврыг биелүүлэх','Complete task'),() => {
             if ((state.step === 0 && state.vehicle !== 0) || (state.step === 2 && state.vehicle !== 1)) {
@@ -75,10 +75,11 @@ function attachManualDrive(canvas,state,draw,feedback){
 }
 
 const gerParts=[['cover','Бүрээс','Cover',90],['poles','Унь','Roof poles',120],['crown','Тооно','Crown',45],['pillars','Багана','Pillars',35],['walls','Хана','Walls',160]];
-function attachGerCargo(state){
+function attachGerCargo(state,canvas,draw){
  state.parts ||= Object.fromEntries(gerParts.map(([id])=>[id,state.step===1?'built':state.step===2?'ground':'loaded']));
  const panel=document.createElement('section');activity.append(panel);
- function save(){localStorage.setItem(migrationKey,JSON.stringify(state));render();}
+ const player=attachCampPlayer(canvas,state,draw,()=>render());
+ function save(){localStorage.setItem(migrationKey,JSON.stringify(state));render();draw?.();}
  function render(){
  panel.replaceChildren();const status=document.createElement('p');
  const weight=gerParts.reduce((sum,[id,mn,en,kg])=>sum+(state.parts[id]==='loaded'?kg:0),0);
@@ -93,9 +94,25 @@ function attachGerCargo(state){
  button.textContent=next?t(...labels[next]):t(...states[current]);
  const previous=order.slice(0,order.findIndex(p=>p[0]===id));
  button.disabled=!next||(state.step===1&&previous.some(([p])=>state.parts[p]!=='ground'))||(state.step===4&&next==='built'&&previous.some(([p])=>state.parts[p]!=='built'))||(next==='carried'&&Object.values(state.parts).includes('carried'))||(next==='loaded'&&(state.vehicle!==1||weight+kg>1000));
- button.onclick=()=>{state.parts[id]=next;state.secured=false;save();};row.append(button);panel.append(row);
+ button.onclick=()=>{const truckAction=next==='loaded'||current==='loaded';if(!player.near(truckAction?'truck':'ger')){feedback.textContent=t('Эхлээд ойртож очно уу.','Walk closer first.');canvas.focus();return;}state.parts[id]=next;state.secured=false;save();};row.append(button);panel.append(row);
  }
  if(state.step===2){const secure=document.createElement('button');secure.type='button';secure.textContent=state.secured?t('Бэхэлсэн','Secured'):t('Ачаа бэхлэх','Secure cargo');secure.disabled=state.secured||state.vehicle!==1||!gerParts.every(([id])=>state.parts[id]==='loaded');secure.onclick=()=>{state.secured=true;save();};panel.append(secure);}
  }
  render();
+}
+
+function attachCampPlayer(canvas,state,draw,onMove){
+ state.player={x:-7,z:state.step===4?-27:-5};canvas.tabIndex=0;
+ canvas.setAttribute('aria-label','Camp movement: W A S D, Shift to run');
+ const hint=document.createElement('p');hint.textContent=t('Зураг дээр дарж W A S D-аар алхана. Shift — гүйх.','Focus the scene and use W A S D to walk. Shift to run.');canvas.after(hint);
+ const keys=new Set(),allowed=new Set(['w','a','s','d','shift']);
+ canvas.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(allowed.has(k)){e.preventDefault();keys.add(k);}});
+ canvas.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));canvas.addEventListener('blur',()=>keys.clear());
+ let last=performance.now();
+ function frame(now){if(!canvas.isConnected)return;const dt=Math.min(.1,(now-last)/1000);last=now;
+ const dx=+keys.has('d')-+keys.has('a'),dz=+keys.has('s')-+keys.has('w'),length=Math.hypot(dx,dz);
+ if(length){const speed=keys.has('shift')?6:3;state.player.x=Math.max(-15,Math.min(15,state.player.x+dx/length*speed*dt));state.player.z=Math.max(-32,Math.min(8,state.player.z+dz/length*speed*dt));draw?.();}
+ requestAnimationFrame(frame);}
+ requestAnimationFrame(frame);
+ return {near(target){const x=target==='truck'?-2:-7,z=target==='truck'?(state.vehicle===1?3:-3):(state.step===4?-27:-8);return Math.hypot(state.player.x-x,state.player.z-z)<4;}};
 }
