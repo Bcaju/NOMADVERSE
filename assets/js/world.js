@@ -1,4 +1,5 @@
 const worldLinks = [
+    ['migration','🚚','Нүүдэл','Migration',openMigration],
     ['camp','⛺','Хот айл','Camp',openCamp],
     ['passport','🗺️','Аялал','Travel',openPassport],
     ['friend','🐾','Миний анд','My pet',openPet],
@@ -26,6 +27,7 @@ function refreshWorld() {
     get('#season').textContent = t(...season) + '  /  ' + rankTitle(w);
     const friend = w.pets[w.pet];
     const info = [
+        migrationState().step + '/5',
         w.stock.reduce((a,b) => a+b,0) + t(' мал',' animals'),
         w.stamps.length + '/21',
         friend.name || t(...companions[w.pet].slice(1)),
