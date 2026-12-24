@@ -60,17 +60,21 @@ function openMigration() {
 // Keyboard controller is scoped to the migration canvas and stops when it is removed.
 function attachManualDrive(canvas,state,draw,feedback){
  const car=new ManualVehicle(state.vehicle===1?'porter':'uaz');if(state.vehicle===1)car.cargo=gerParts.reduce((sum,[id,mn,en,kg])=>sum+(state.parts?.[id]==='loaded'?kg:0),0);
+ const savedCar=state.driveSave;if(savedCar?.vehicle===state.vehicle){for(const k of ['x','z','heading','fuel'])if(Number.isFinite(savedCar[k]))car[k]=savedCar[k];}
+ const conditions=[['Хуурай','Dry',1,0],['Шавар','Mud',.45,.04],['Цас','Snow',.3,.02],['Элс','Sand',.55,.06],['Өгсүүр','Uphill',.8,.12]];
+ const terrain=document.createElement('select');terrain.setAttribute('aria-label','Terrain');conditions.forEach((v,i)=>terrain.add(new Option(t(v[0],v[1]),i)));terrain.value=String(state.terrain||0);terrain.onchange=()=>{state.terrain=Number(terrain.value);};canvas.after(terrain);
+ let audio,osc,gain;function sound(){try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();osc=audio.createOscillator();gain=audio.createGain();osc.type='triangle';gain.gain.value=0;osc.connect(gain);gain.connect(audio.destination);osc.start();}audio.resume().catch(()=>{});}catch{}}
  const keys=new Set();canvas.tabIndex=0;canvas.setAttribute('aria-label','Driving controls: W A S D, Shift, I, N, R, 1–5, Space');
  const hud=document.createElement('p');canvas.after(hud);
  let seated=false;const allowed=new Set(['w','a','s','d','shift','i','n','r','1','2','3','4','5',' ','e','c']);
  canvas.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!allowed.has(k))return;e.preventDefault();keys.add(k);if(e.repeat)return;action(k);});
- function action(k){if(k==='e'){if(Math.abs(car.speed)<.2){seated=!seated;keys.clear();}return;}if(k==='c'){state.camera=state.camera?0:3;return;}if(!seated)return;if(k==='i')car.ignition();if(/^[1-5nr]$/.test(k)){const g=k==='n'?0:k==='r'?-1:Number(k);if(!car.shift(g,keys.has('shift')?1:0))feedback.textContent=t('Clutch гишгэнэ үү. Араагаа шалгана уу.','Press clutch and check gear.');}}
+ function action(k){if(k==='e'){if(Math.abs(car.speed)<.2){seated=!seated;keys.clear();}return;}if(k==='c'){state.camera=state.camera?0:3;return;}if(!seated)return;if(k==='i'){car.ignition();sound();}if(/^[1-5nr]$/.test(k)){const g=k==='n'?0:k==='r'?-1:Number(k);if(!car.shift(g,keys.has('shift')?1:0))feedback.textContent=t('Clutch гишгэнэ үү. Араагаа шалгана уу.','Press clutch and check gear.');}}
  addTouchControls(canvas,keys,action,[['E','e'],['Camera','c'],['Start','i'],['Clutch','shift'],['Gas','w'],['Brake','s'],['←','a'],['→','d'],['Handbrake',' '],['N','n'],['1','1'],['2','2'],['3','3'],['4','4'],...(state.vehicle===1?[['5','5']]:[]),['R','r']]);
  canvas.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));canvas.addEventListener('blur',()=>keys.clear());
  let last=performance.now(),saved=0;
- function frame(now){if(!canvas.isConnected)return;const dt=Math.min(.1,(now-last)/1000);last=now;car.tick(dt,{gas:seated?+keys.has('w'):0,brake:seated?+keys.has('s'):1,clutch:seated?+keys.has('shift'):1,steer:seated?(+keys.has('d')-+keys.has('a')):0,handbrake:!seated||keys.has(' ')});
- state.distance=(state.distance||0)+Math.max(0,car.speed)*dt;state.driveX=car.x;state.driveZ=car.z;state.driveHeading=car.heading;
- hud.textContent=(seated?t('Жолооч','Driver'):t('E — машинд суух','E — enter vehicle'))+' | '+(car.running?'ON':'OFF')+' | '+Math.round(Math.abs(car.speed)*3.6)+' km/h | '+Math.round(car.rpm)+' RPM | '+(car.gear===0?'N':car.gear===-1?'R':car.gear)+' | '+Math.min(20,Math.floor(state.distance))+'/20';
+ function frame(now){if(!canvas.isConnected){audio?.close();return;}const dt=Math.min(.1,(now-last)/1000);last=now;const condition=conditions[state.terrain]||conditions[0];car.tick(dt,{gas:seated?+keys.has('w'):0,brake:seated?+keys.has('s'):1,clutch:seated?+keys.has('shift'):1,steer:seated?(+keys.has('d')-+keys.has('a')):0,handbrake:!seated||keys.has(' '),grip:condition[2],slope:condition[3]});
+ state.distance=(state.distance||0)+Math.max(0,car.speed)*dt;state.driveX=car.x;state.driveZ=car.z;state.driveHeading=car.heading;state.driveSave={vehicle:state.vehicle,x:car.x,z:car.z,heading:car.heading,fuel:car.fuel};if(audio&&gain&&osc){osc.frequency.setTargetAtTime(25+car.rpm/30,audio.currentTime,.05);gain.gain.setTargetAtTime(car.running?.045:0,audio.currentTime,.05);}
+ hud.textContent=(seated?t('Жолооч','Driver'):t('E — машинд суух','E — enter vehicle'))+' | '+(car.running?'ON':'OFF')+' | '+Math.round(Math.abs(car.speed)*3.6)+' km/h | '+Math.round(car.rpm)+' RPM | '+(car.gear===0?'N':car.gear===-1?'R':car.gear)+' | '+car.fuel.toFixed(1)+' L | '+Math.min(20,Math.floor(state.distance))+'/20';
  if(now-saved>1000){saved=now;try{localStorage.setItem(migrationKey,JSON.stringify(state));}catch{}}
  draw?.();requestAnimationFrame(frame);}
  requestAnimationFrame(frame);
@@ -121,10 +125,10 @@ function attachCampPlayer(canvas,state,draw,onMove){
 }
 
 function addTouchControls(canvas,keys,action,controls){
- const panel=document.createElement('div');panel.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;touch-action:none';
+ const panel=document.createElement('div');panel.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin:12px 0;touch-action:none';
  const held=new Set(['w','a','s','d','shift',' ']);
  for(const [label,key] of controls){
- const button=document.createElement('button');button.type='button';button.textContent=label;button.style.cssText='min-width:48px;min-height:48px;touch-action:none;user-select:none';
+ const button=document.createElement('button');button.type='button';button.textContent=label;button.style.cssText='min-width:48px;min-height:54px;touch-action:none;user-select:none;border-radius:10px;font-weight:600';
  if(held.has(key)){
  button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(key);button.setAttribute('aria-pressed','true');});
  const release=()=>{keys.delete(key);button.setAttribute('aria-pressed','false');};
