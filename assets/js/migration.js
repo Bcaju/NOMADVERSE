@@ -31,13 +31,20 @@ function openMigration() {
         select.setAttribute('aria-label',t('Машин','Vehicle'));
         migrationNames.forEach((name,i) => select.add(new Option(name,i)));
         select.value = state.vehicle;
-        select.onchange = () => {state.vehicle=Number(select.value);localStorage.setItem(migrationKey,JSON.stringify(state));draw?.();};
-        activity.append(select);if(state.step===3 && typeof ManualVehicle !== 'undefined' && state.vehicle<2){attachManualDrive(canvas,state,draw,feedback);select.onchange=()=>{state.vehicle=Number(select.value);localStorage.setItem(migrationKey,JSON.stringify(state));openMigration();};}else if(state.step===3){const drive=addButton(t('Урагш явах','Drive forward'),()=>{state.distance=(state.distance||0)+1;localStorage.setItem(migrationKey,JSON.stringify(state));draw?.();feedback.textContent=Math.min(state.distance,20)+'/20';});drive.id='drive';}
+        select.onchange = () => {state.vehicle=Number(select.value);localStorage.setItem(migrationKey,JSON.stringify(state));draw?.();if(state.step===2)openMigration();};
+        activity.append(select);
+        if([1,2,4].includes(state.step)) attachGerCargo(state);
+        if(state.step===3 && typeof ManualVehicle !== 'undefined' && state.vehicle<2){attachManualDrive(canvas,state,draw,feedback);select.onchange=()=>{state.vehicle=Number(select.value);localStorage.setItem(migrationKey,JSON.stringify(state));openMigration();};}else if(state.step===3){const drive=addButton(t('Урагш явах','Drive forward'),()=>{state.distance=(state.distance||0)+1;localStorage.setItem(migrationKey,JSON.stringify(state));draw?.();feedback.textContent=Math.min(state.distance,20)+'/20';});drive.id='drive';}
         if (state.step < 5) addButton(t('Даалгаврыг биелүүлэх','Complete task'),() => {
             if ((state.step === 0 && state.vehicle !== 0) || (state.step === 2 && state.vehicle !== 1)) {
                 feedback.textContent = t(state.step === 0 ? 'Эхлээд УАЗ 469 сонгоно уу.' : 'Ачаагаа Porter 2-т ачна уу.',
                     state.step === 0 ? 'Choose UAZ 469 to scout.' : 'Choose Porter 2 for the load.');
                 return;
+            }
+            if(state.step===1 && !gerParts.every(([id])=>state.parts?.[id]==='ground') ||
+               state.step===2 && (!gerParts.every(([id])=>state.parts?.[id]==='loaded') || !state.secured) ||
+               state.step===4 && !gerParts.every(([id])=>state.parts?.[id]==='built')){
+                feedback.textContent=t('Эд ангийн бүх үйлдлийг дуусгана уу.','Finish all ger part actions.');return;
             }
             if(state.step===3&&(state.distance||0)<20){feedback.textContent=t('Шинэ бууц хүртэл 20 алхам явна уу.','Drive 20 steps to the new campsite.');return;}state.step++;
             localStorage.setItem(migrationKey,JSON.stringify(state));
@@ -52,7 +59,7 @@ function openMigration() {
 
 // Keyboard controller is scoped to the migration canvas and stops when it is removed.
 function attachManualDrive(canvas,state,draw,feedback){
- const car=new ManualVehicle(state.vehicle===1?'porter':'uaz');
+ const car=new ManualVehicle(state.vehicle===1?'porter':'uaz');if(state.vehicle===1)car.cargo=gerParts.reduce((sum,[id,mn,en,kg])=>sum+(state.parts?.[id]==='loaded'?kg:0),0);
  const keys=new Set();canvas.tabIndex=0;canvas.setAttribute('aria-label','Driving controls: W A S D, Shift, I, N, R, 1–5, Space');
  const hud=document.createElement('p');canvas.after(hud);
  const allowed=new Set(['w','a','s','d','shift','i','n','r','1','2','3','4','5',' ']);
@@ -65,4 +72,30 @@ function attachManualDrive(canvas,state,draw,feedback){
  if(now-saved>1000){saved=now;try{localStorage.setItem(migrationKey,JSON.stringify(state));}catch{}}
  draw?.();requestAnimationFrame(frame);}
  requestAnimationFrame(frame);
+}
+
+const gerParts=[['cover','Бүрээс','Cover',90],['poles','Унь','Roof poles',120],['crown','Тооно','Crown',45],['pillars','Багана','Pillars',35],['walls','Хана','Walls',160]];
+function attachGerCargo(state){
+ state.parts ||= Object.fromEntries(gerParts.map(([id])=>[id,state.step===1?'built':state.step===2?'ground':'loaded']));
+ const panel=document.createElement('section');activity.append(panel);
+ function save(){localStorage.setItem(migrationKey,JSON.stringify(state));render();}
+ function render(){
+ panel.replaceChildren();const status=document.createElement('p');
+ const weight=gerParts.reduce((sum,[id,mn,en,kg])=>sum+(state.parts[id]==='loaded'?kg:0),0);
+ status.textContent=t('Ачаа','Cargo')+': '+weight+' kg / 1000 kg';panel.append(status);
+ const order=state.step===4?[...gerParts].reverse():gerParts;
+ for(const [id,mn,en,kg] of order){
+ const row=document.createElement('p'),button=document.createElement('button');button.type='button';
+ const current=state.parts[id];row.textContent=t(mn,en)+' · '+kg+' kg · ';
+ const next=state.step===1&&current==='built'?'ground':state.step===2&&current==='ground'?'carried':state.step===2&&current==='carried'?'loaded':state.step===4&&current==='loaded'?'carried':state.step===4&&current==='carried'?'ground':state.step===4&&current==='ground'?'built':null;
+ const labels={built:['Угсрах','Assemble'],ground:state.step===1?['Буулгах','Dismantle']:['Газарт тавих','Put down'],carried:['Өргөж зөөх','Carry'],loaded:['Ачих','Load']};
+ const states={built:['Угсарсан','Built'],ground:['Газарт','On ground'],carried:['Гарт','Carrying'],loaded:['Ачсан','Loaded']};
+ button.textContent=next?t(...labels[next]):t(...states[current]);
+ const previous=order.slice(0,order.findIndex(p=>p[0]===id));
+ button.disabled=!next||(state.step===1&&previous.some(([p])=>state.parts[p]!=='ground'))||(state.step===4&&next==='built'&&previous.some(([p])=>state.parts[p]!=='built'))||(next==='carried'&&Object.values(state.parts).includes('carried'))||(next==='loaded'&&(state.vehicle!==1||weight+kg>1000));
+ button.onclick=()=>{state.parts[id]=next;state.secured=false;save();};row.append(button);panel.append(row);
+ }
+ if(state.step===2){const secure=document.createElement('button');secure.type='button';secure.textContent=state.secured?t('Бэхэлсэн','Secured'):t('Ачаа бэхлэх','Secure cargo');secure.disabled=state.secured||state.vehicle!==1||!gerParts.every(([id])=>state.parts[id]==='loaded');secure.onclick=()=>{state.secured=true;save();};panel.append(secure);}
+ }
+ render();
 }
