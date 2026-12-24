@@ -62,13 +62,15 @@ function attachManualDrive(canvas,state,draw,feedback){
  const car=new ManualVehicle(state.vehicle===1?'porter':'uaz');if(state.vehicle===1)car.cargo=gerParts.reduce((sum,[id,mn,en,kg])=>sum+(state.parts?.[id]==='loaded'?kg:0),0);
  const keys=new Set();canvas.tabIndex=0;canvas.setAttribute('aria-label','Driving controls: W A S D, Shift, I, N, R, 1–5, Space');
  const hud=document.createElement('p');canvas.after(hud);
- const allowed=new Set(['w','a','s','d','shift','i','n','r','1','2','3','4','5',' ']);
- canvas.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!allowed.has(k))return;e.preventDefault();keys.add(k);if(e.repeat)return;if(k==='i')car.ignition();if(/^[1-5nr]$/.test(k)){const g=k==='n'?0:k==='r'?-1:Number(k);if(!car.shift(g,keys.has('shift')?1:0))feedback.textContent=t('Clutch гишгэнэ үү. Араагаа шалгана уу.','Press clutch and check gear.');}});
+ let seated=false;const allowed=new Set(['w','a','s','d','shift','i','n','r','1','2','3','4','5',' ','e','c']);
+ canvas.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!allowed.has(k))return;e.preventDefault();keys.add(k);if(e.repeat)return;action(k);});
+ function action(k){if(k==='e'){if(Math.abs(car.speed)<.2){seated=!seated;keys.clear();}return;}if(k==='c'){state.camera=state.camera?0:3;return;}if(!seated)return;if(k==='i')car.ignition();if(/^[1-5nr]$/.test(k)){const g=k==='n'?0:k==='r'?-1:Number(k);if(!car.shift(g,keys.has('shift')?1:0))feedback.textContent=t('Clutch гишгэнэ үү. Араагаа шалгана уу.','Press clutch and check gear.');}}
+ addTouchControls(canvas,keys,action,[['E','e'],['Camera','c'],['Start','i'],['Clutch','shift'],['Gas','w'],['Brake','s'],['←','a'],['→','d'],['Handbrake',' '],['N','n'],['1','1'],['2','2'],['3','3'],['4','4'],...(state.vehicle===1?[['5','5']]:[]),['R','r']]);
  canvas.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));canvas.addEventListener('blur',()=>keys.clear());
  let last=performance.now(),saved=0;
- function frame(now){if(!canvas.isConnected)return;const dt=Math.min(.1,(now-last)/1000);last=now;car.tick(dt,{gas:+keys.has('w'),brake:+keys.has('s'),clutch:+keys.has('shift'),steer:+keys.has('d')-+keys.has('a'),handbrake:keys.has(' ')});
+ function frame(now){if(!canvas.isConnected)return;const dt=Math.min(.1,(now-last)/1000);last=now;car.tick(dt,{gas:seated?+keys.has('w'):0,brake:seated?+keys.has('s'):1,clutch:seated?+keys.has('shift'):1,steer:seated?(+keys.has('d')-+keys.has('a')):0,handbrake:!seated||keys.has(' ')});
  state.distance=(state.distance||0)+Math.max(0,car.speed)*dt;state.driveX=car.x;state.driveZ=car.z;state.driveHeading=car.heading;
- hud.textContent=(car.running?'ON':'OFF')+' | '+Math.round(Math.abs(car.speed)*3.6)+' km/h | '+Math.round(car.rpm)+' RPM | '+(car.gear===0?'N':car.gear===-1?'R':car.gear)+' | '+Math.min(20,Math.floor(state.distance))+'/20';
+ hud.textContent=(seated?t('Жолооч','Driver'):t('E — машинд суух','E — enter vehicle'))+' | '+(car.running?'ON':'OFF')+' | '+Math.round(Math.abs(car.speed)*3.6)+' km/h | '+Math.round(car.rpm)+' RPM | '+(car.gear===0?'N':car.gear===-1?'R':car.gear)+' | '+Math.min(20,Math.floor(state.distance))+'/20';
  if(now-saved>1000){saved=now;try{localStorage.setItem(migrationKey,JSON.stringify(state));}catch{}}
  draw?.();requestAnimationFrame(frame);}
  requestAnimationFrame(frame);
@@ -108,6 +110,7 @@ function attachCampPlayer(canvas,state,draw,onMove){
  const keys=new Set(),allowed=new Set(['w','a','s','d','shift']);
  canvas.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(allowed.has(k)){e.preventDefault();keys.add(k);}});
  canvas.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));canvas.addEventListener('blur',()=>keys.clear());
+ addTouchControls(canvas,keys,()=>{},[['↑','w'],['←','a'],['↓','s'],['→','d'],['Run','shift']]);
  let last=performance.now();
  function frame(now){if(!canvas.isConnected)return;const dt=Math.min(.1,(now-last)/1000);last=now;
  const dx=+keys.has('d')-+keys.has('a'),dz=+keys.has('s')-+keys.has('w'),length=Math.hypot(dx,dz);
@@ -115,4 +118,19 @@ function attachCampPlayer(canvas,state,draw,onMove){
  requestAnimationFrame(frame);}
  requestAnimationFrame(frame);
  return {near(target){const x=target==='truck'?-2:-7,z=target==='truck'?(state.vehicle===1?3:-3):(state.step===4?-27:-8);return Math.hypot(state.player.x-x,state.player.z-z)<4;}};
+}
+
+function addTouchControls(canvas,keys,action,controls){
+ const panel=document.createElement('div');panel.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;touch-action:none';
+ const held=new Set(['w','a','s','d','shift',' ']);
+ for(const [label,key] of controls){
+ const button=document.createElement('button');button.type='button';button.textContent=label;button.style.cssText='min-width:48px;min-height:48px;touch-action:none;user-select:none';
+ if(held.has(key)){
+ button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(key);button.setAttribute('aria-pressed','true');});
+ const release=()=>{keys.delete(key);button.setAttribute('aria-pressed','false');};
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,release);
+ }else{button.addEventListener('pointerdown',e=>e.preventDefault());button.addEventListener('click',()=>action(key));}
+ panel.append(button);
+ }
+ canvas.after(panel);
 }
