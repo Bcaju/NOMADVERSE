@@ -16,10 +16,15 @@ let tracking = null;
 let started = null;
 
 function getLedger() {
-    const empty = {coins: 0, gift: -1, owned: [], week: -1, tasks: [], history: [], results: []};
+    const empty = {world: Expedition.initial(), coins: 0, gift: -1, owned: [], week: -1, tasks: [], history: [], results: []};
     try {
         const data = JSON.parse(read('ledger'));
-        return validLedger(data) ? data : empty;
+        if (!validLedger(data)) return empty;
+        if (!data.world) {
+            data.world = Expedition.initial();
+            data.world.wins = [...new Set(data.results.map(r => r.key).filter(key => Expedition.gameIds.includes(key)))];
+        }
+        return data;
     } catch {
         return empty;
     }
@@ -29,7 +34,7 @@ function validLedger(data) {
     const list = (a, max) => Array.isArray(a) && a.length <= max;
     const integer = n => Number.isSafeInteger(n) && n >= 0 && n < 1e10;
     const date = d => Number.isInteger(d) && d >= -1 && d < 100000;
-    return data && integer(data.coins) && date(data.gift) && date(data.week) &&
+    return data && (data.world === undefined || Expedition.valid(data.world)) && integer(data.coins) && date(data.gift) && date(data.week) &&
         list(data.owned, shopItems.length) && data.owned.every(key => shopItems.some(item => item[0] === key)) &&
         list(data.tasks, ids.length) && data.tasks.every(key => ids.includes(key)) &&
         new Set(data.tasks).size === data.tasks.length &&
@@ -159,8 +164,9 @@ function credit(key, score) {
         data.results = data.results.filter(r => r.key !== key)
             .concat(scores.sort((a,b) => b.score - a.score).slice(0,5));
     }
+    const bonus = Expedition.finish(data,key,day);
     writeLedger(data);
-    return coins;
+    return coins + bonus;
 }
 
 function showStats() {

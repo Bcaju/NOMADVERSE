@@ -70,3 +70,30 @@ server on localhost or HTTPS.
    before confirming one in the isolated profile. Compare nickname, coins, XP,
    scores, saved pages and preferences after reload. Backups contain personal
    progress in plain JSON. Keep them private.
+
+## NOMADVERSE 3.0
+
+Use a fresh profile, then repeat with a 2.0 backup. The 3.0 backup includes
+the camp, pets, stamps, journey, purchases and badges in the same local ledger.
+Run the built-in tests with `node --test tests/*.test.js`.
+
+1. Open all 26 games from the searchable menu. Enter a name in either language,
+   try a missing name, then press Enter on a match. Exercise touch and keyboard
+   navigation at 320, 390, 768 and 1440 CSS pixels.
+2. Aim for the gold zone in Archery and Horse race. Train the horse and check the
+   goal is wider. In Fishing, try pulling early, on the bite and too late.
+   Restart or close mid-round to check that old timers stop.
+3. In Block garden clear four lines, walk to the exit in Maze, and find the gem
+   in seven tries using distances. Repeat five rounds in Memory trail. Check
+   Math sprint stops accepting answers after 30 seconds.
+4. Download a drawing, and play five keys in Music studio. Replay and clear
+   the sequence. Background music starts only by choice, pauses in the studio
+   and resumes on exit. Check both recordings after an offline reload.
+5. Preview all seasons and day/night. Change the character, name and care for a
+   pet, buy livestock, place and remove a decoration. Feed the herd on three
+   separate dates. Verify persistence across reload and backup/restore.
+6. Complete a province challenge twice and check the stamp is paid only once.
+   Collect 21 stamps for Grand Nomad. Check the 50 badges and export the PNG.
+7. Spin the free wheel once per local day. Complete the day's journey task and
+   verify only one stage is available per date. Missing days keeps your place.
+   The regular journey reward is 5 coins, with 100 on the final day.

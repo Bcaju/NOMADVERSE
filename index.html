@@ -7,6 +7,7 @@
     <title>NOMADVERSE</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/explorer.css">
+    <link rel="stylesheet" href="assets/css/world.css">
     <script src="assets/js/main.js" defer></script>
     <script src="assets/js/games.js" defer></script>
     <script src="assets/js/journey.js" defer></script>
@@ -20,9 +21,16 @@
     <script src="assets/js/classics.js" defer></script>
     <script src="assets/js/heritage.js" defer></script>
     <script src="assets/js/reader.js" defer></script>
+    <script src="assets/js/expedition.js" defer></script>
+    <script src="assets/js/soundscape.js" defer></script>
+    <script src="assets/js/festival.js" defer></script>
     <script src="assets/js/rewards.js" defer></script>
     <script src="assets/js/backup.js" defer></script>
     <script src="assets/js/interface.js" defer></script>
+    <script src="assets/js/landscape.js" defer></script>
+    <script src="assets/js/camp.js" defer></script>
+    <script src="assets/js/passport.js" defer></script>
+    <script src="assets/js/world.js" defer></script>
 </head>
 <body>
 
@@ -35,15 +43,29 @@
         </nav>
         <button id="profile" hidden></button>
         <button id="sound" hidden data-en="Sound">Дуу</button>
+        <button id="music" aria-pressed="false" data-en="♫ Music">♫ Аялгуу</button>
         <button id="theme" hidden></button>
         <button id="language" hidden>English</button>
     </header>
 
     <main>
         <section id="home">
+            <div id="land"></div>
+            <div class="cover-copy">
+            <span id="season"></span>
             <h2 lang="en">EXPLORE. PLAY. LEARN. DISCOVER.</h2>
             <p data-en="Never bored. Always learning.">Уйдах завгүй. Сурах хязгааргүй.</p>
-            <a href="#explore" data-en="Start Exploring">Судалж эхлэх</a>
+            <div class="cover-actions">
+                <button id="quick-play" data-en="Play · 26">Тоглох · 26</button>
+                <button id="quick-map" data-en="Map">Газрын зураг</button>
+                <a href="#explore" data-en="Explore">Судлах</a>
+            </div>
+            </div>
+        </section>
+
+        <section id="world" hidden>
+            <h2 data-en="My world">Миний ертөнц</h2>
+            <div id="shortcuts"></div>
         </section>
 
         <aside id="journey" hidden>
@@ -84,7 +106,7 @@
             <div class="feature-grid">
                 <article class="feature-card" data-category="play" id="games">
                     <h3 data-en="Games">Тоглоом</h3>
-                    <p data-en="Choose from sixteen games.">16 тоглоомоос сонгоорой.</p>
+                    <p data-en="Choose from 26 games.">26 тоглоомоос сонгоорой.</p>
                     <button class="start" hidden data-en="Start">Эхлэх</button>
                 </article>
                 <article class="feature-card" data-category="discover" id="culture">
@@ -136,6 +158,7 @@
 
     <nav id="dock" hidden>
         <a href="#home" data-en="Home">Нүүр</a>
+        <a href="#world" data-en="World">Ертөнц</a>
         <button data-open="games" data-en="Games">Тоглоом</button>
         <button data-open="library" data-en="Books">Ном</button>
         <button data-open="profile" data-en="Profile">Профайл</button>

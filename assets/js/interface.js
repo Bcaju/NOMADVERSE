@@ -18,11 +18,23 @@ const scenes = {
     flags: '<path d="M34 8h4v52h-4zM39 10Q55 3 70 11T98 10V40Q83 46 69 39T39 40Z"/><circle fill="#152039" cx="64" cy="24" r="7"/>'
 };
 
+const newGameIcons = {
+    archery:'🏹', derby:'🏇', fish:'🎣', blocks:'🧱', maze:'🌀',
+    treasure:'💎', draw:'🎨', studio:'🎹', math:'±', mind:'🧠'
+};
 function gameArt(key) {
     const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
     icon.setAttribute('viewBox','0 0 120 68');
     icon.setAttribute('aria-hidden','true');
-    icon.innerHTML = scenes[key];
+    if (newGameIcons[key]) {
+        const symbol = document.createElementNS(icon.namespaceURI,'text');
+        symbol.setAttribute('x','60');
+        symbol.setAttribute('y','52');
+        symbol.setAttribute('text-anchor','middle');
+        symbol.setAttribute('font-size','49');
+        symbol.textContent = newGameIcons[key];
+        icon.append(symbol);
+    } else icon.innerHTML = scenes[key];
     return icon;
 }
 
