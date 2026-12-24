@@ -16,6 +16,11 @@ function valley3D(canvas, state) {
  // Ger at the old camp and at the destination after the rebuild.
  if(state.step<2||state.step>=5){for(const z of [state.step>=5?-27:-8]){box(-7,-.7,z,4,2,4,[.91,.83,.65]);cone(-7,1.2,z,3,1.7,[.94,.88,.72]);box(-7,-.65,z+2,.9,1.5,.1,[.58,.22,.14]);}}
  const vehicles=[[-4,[.22,.36,.26]],[-2,[.8,.79,.67]],[0,[.57,.63,.69]],[2,[.71,.71,.72]],[4,[.28,.42,.53]]];for(let i=0;i<5;i++){const [x,c]=vehicles[i];let z=i===state.vehicle?3:-3;if(i===state.vehicle&&state.step===3&&Number.isFinite(state.driveX)){const angle=state.driveHeading||0;const dx=state.driveX,dz=state.driveZ||0;transform=([vx,vy,vz])=>{const a=vx-x,b=vz-z;return [x+dx+a*Math.cos(angle)+b*Math.sin(angle),vy,z-dz-a*Math.sin(angle)+b*Math.cos(angle)];};}box(x,-.7,z,1.5,.9,2.8,c);box(x,.2,z-.25,1.3,.65,1.3,c);for(const dx of [-.8,.8])for(const dz of [-.8,.8])box(x+dx,-.65,z+dz,.24,.48,.4,[.07,.08,.1]);transform=null;}
+ if(state.player&&[1,2,4].includes(state.step)){
+ const {x,z}=state.player;
+ box(x,-.7,z,.45,.7,.28,[.19,.25,.35]);box(x,0,z,.55,.65,.32,[.26,.43,.64]);box(x,.65,z,.32,.32,.32,[.76,.57,.41]);
+ if(Object.values(state.parts||{}).includes('carried'))box(x,.15,z+.35,.8,.35,.35,[.66,.49,.29]);
+ }
  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.49,.73,.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const aspect=canvas.width/canvas.height;const view=new Float32Array([1/aspect,0,0,0,0,1,0,0,0,0,-1, -1,0,-2.6,-11-camera,1]);gl.uniformMatrix4fv(matrix,false,view);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/6);}
  draw();return draw;
 }
