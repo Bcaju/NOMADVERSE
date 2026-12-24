@@ -25,21 +25,21 @@ function openMigration() {
         activity.append(description);
         const scene = document.createElement('div');
         scene.className = 'migration-scene';
-        scene.innerHTML = vista(world());
+        const canvas=document.createElement('canvas');canvas.width=720;canvas.height=400;canvas.style.width='100%';canvas.style.borderRadius='12px';scene.append(canvas);const draw=valley3D(canvas,state);if(!draw)scene.innerHTML=vista(world());
         activity.append(scene);
         const select = document.createElement('select');
         select.setAttribute('aria-label',t('Машин','Vehicle'));
         migrationNames.forEach((name,i) => select.add(new Option(name,i)));
         select.value = state.vehicle;
-        select.onchange = () => {state.vehicle=Number(select.value);localStorage.setItem(migrationKey,JSON.stringify(state));};
-        activity.append(select);
+        select.onchange = () => {state.vehicle=Number(select.value);localStorage.setItem(migrationKey,JSON.stringify(state));draw?.();};
+        activity.append(select);if(state.step===3){const drive=addButton(t('Урагш явах','Drive forward'),()=>{state.distance=(state.distance||0)+1;localStorage.setItem(migrationKey,JSON.stringify(state));draw?.();feedback.textContent=Math.min(state.distance,20)+'/20';});drive.id='drive';}
         if (state.step < 5) addButton(t('Даалгаврыг биелүүлэх','Complete task'),() => {
             if ((state.step === 0 && state.vehicle !== 0) || (state.step === 2 && state.vehicle !== 1)) {
                 feedback.textContent = t(state.step === 0 ? 'Эхлээд УАЗ 469 сонгоно уу.' : 'Ачаагаа Porter 2-т ачна уу.',
                     state.step === 0 ? 'Choose UAZ 469 to scout.' : 'Choose Porter 2 for the load.');
                 return;
             }
-            state.step++;
+            if(state.step===3&&(state.distance||0)<20){feedback.textContent=t('Шинэ бууц хүртэл 20 алхам явна уу.','Drive 20 steps to the new campsite.');return;}state.step++;
             localStorage.setItem(migrationKey,JSON.stringify(state));
             openMigration();
         });
